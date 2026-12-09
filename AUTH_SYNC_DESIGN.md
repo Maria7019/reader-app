@@ -48,7 +48,7 @@ The migration is in `supabase/migrations/`. It enables RLS, revokes broad defaul
 - If no cloud row exists, offer to upload the current local encrypted vault after account-linking checks.
 - If a cloud row exists and this device has no linked copy, download the envelope, validate its format and size, persist it locally, then ask for the vault password/recovery code to unlock.
 - For an ordinary save, write locally first, then upload the latest encrypted envelope using compare-and-swap on the expected revision.
-- If the revision changed on the server, stop. Do not silently use last-write-wins and do not overwrite either copy. Present a conflict choice: reload the cloud copy, or preserve/export the local copy before resolving.
+- If the revision changed on the server, stop. Do not silently use last-write-wins and do not overwrite either copy. The account screen offers an explicit cloud refresh: first export the current encrypted local envelope, ask the user to confirm the backup was saved, verify the local vault password, verify the remote password or recovery code, confirm the replacement, then install the remote envelope. The runtime rejects replacement if local data changed after the backup snapshot. A failed credential check leaves the local vault untouched.
 - A network failure leaves the local encrypted save intact and marks sync as pending. Retry with bounded backoff; never claim that cloud sync completed until the server confirms it.
 - Sign-out clears the auth session and decrypted in-memory vault state. The local encrypted vault remains on the device unless the user explicitly chooses to remove it.
 
