@@ -101,12 +101,12 @@
       var remote=await root.InklyCloudSync.read();
       if(!remote)throw new Error('В облаке пока нет библиотеки.');
       var localEnvelope=await root.vaultRuntime.exportEncryptedEnvelope();
-      var backup={format:'inkly-encrypted-local-vault-backup',version:1,createdAt:new Date().toISOString(),envelope:localEnvelope};
-      var blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
-      backupUrl=URL.createObjectURL(blob);
-      var link=document.createElement('a');link.href=backupUrl;link.download='inkly-before-cloud-refresh-'+new Date().toISOString().slice(0,10)+'.json';
-      document.body.appendChild(link);link.click();link.remove();
-      URL.revokeObjectURL(backupUrl);backupUrl=null;
+      if(typeof root.askBackupPassphrase!=='function'||typeof root.downloadBackupText!=='function')throw new Error('Экспорт резервной копии пока недоступен.');
+      var backupPassword=await root.askBackupPassphrase(true);
+      if(backupPassword===null)return;
+      var backupEnvelope=await root.InklySecurityCore.encryptBackup(root.vaultRuntime.getData(),backupPassword);
+      backupPassword=null;
+      root.downloadBackupText(JSON.stringify(backupEnvelope,null,2),'inkly-before-cloud-refresh-'+new Date().toISOString().slice(0,10)+'.json');
       if(!root.confirm('Сохраните скачанный зашифрованный файл в надёжном месте. Продолжить и заменить локальную библиотеку облачной копией?'))return;
       cloudCredential=root.prompt('Введите пароль, которым защищена облачная библиотека. Если пароль не подходит, Inkly предложит использовать ключ восстановления.');
       if(!cloudCredential)throw new Error('Обновление отменено: пароль облачной библиотеки не введён.');
@@ -125,7 +125,7 @@
     }catch(err){
       password=null;cloudCredential=null;
       if(backupUrl)URL.revokeObjectURL(backupUrl);
-      if(status)status.textContent=err&&err.message||'Не удалось обновить библиотеку из облака. Локальная копия сохранена.';
+      if(status)status.textContent=err&&err.message||'Не удалось обновить библиотеку из облака. Локальная копия сохранена.';else if(typeof root.toast==='function')root.toast(err&&err.message||'Обновление из облака не выполнено.');
     }
   }
   async function signOut(){
