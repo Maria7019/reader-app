@@ -23,9 +23,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Supabase CLI
+        id: setup-cli
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Start local Supabase services
         run: supabase start -x studio,edge-runtime,logflare,vector
@@ -37,5 +38,5 @@ jobs:
         run: supabase test db
 
       - name: Stop local Supabase services
-        if: always()
+        if: always() && steps.setup-cli.outcome == 'success'
         run: supabase stop --no-backup
