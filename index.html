@@ -453,6 +453,18 @@ function detail(v){
  var b=active();if(!b){state.activeBook=null;render();return}
  var accent=safeBookHex(b.themeColor,'#6d7954'),paper=safeBookHex(b.pageBackground,'#fffefa');
  var tags=Array.isArray(b.tags)?b.tags.filter(Boolean):[b.status,b.discipline].filter(Boolean);
+ if(detailTab==='notes'){
+  v.innerHTML='<section class="book-detail" style="--book-accent:'+accent+';--book-paper:'+paper+'"><button class="back" onclick="detailTab=\'about\';render()">← К книге</button><h1 class="book-detail-title">Основные идеи</h1><p class="muted">'+esc(b.title)+'</p><div class="page-controls"><button onclick="changePage(-1)">← Предыдущая</button><span class="muted">Страница '+(notePage+1)+' из '+Math.max(1,(b.notes||[]).length)+'</span><button onclick="changePage(1)">Следующая →</button></div><div class="note-page"><textarea id="note-text" placeholder="Запишите мысль, наблюдение или идею…">'+esc((b.notes||[])[notePage]||'')+'</textarea><span class="page-num">'+(notePage+1)+'</span></div><div class="actions"><button class="btn" onclick="saveNote()">Сохранить страницу</button><button class="btn light" onclick="addPage()">＋ Новая страница</button></div></section>';
+  return;
+ }
+ if(detailTab==='review'){
+  v.innerHTML='<section class="book-detail" style="--book-accent:'+accent+';--book-paper:'+paper+'"><button class="back" onclick="detailTab=\'about\';render()">← К книге</button><h1 class="book-detail-title">Мои мысли</h1><p class="muted">'+esc(b.title)+'</p><div class="field"><label>Впечатления и размышления</label><textarea id="review-text" placeholder="Что вы думаете об этой книге?">'+esc(b.opinion)+'</textarea></div><button class="btn" onclick="saveReview()">Сохранить запись</button></section>';
+  return;
+ }
+ if(detailTab==='extras'){
+  v.innerHTML='<section class="book-detail" style="--book-accent:'+accent+';--book-paper:'+paper+'"><button class="back" onclick="detailTab=\'about\';render()">← К книге</button><h1 class="book-detail-title">Цитаты и герои</h1><p class="muted">'+esc(b.title)+'</p><div class="field"><label>Цитаты — каждая с новой строки</label><textarea id="quotes-text">'+esc((b.quotes||[]).join('\n'))+'</textarea></div><div class="field"><label>Герои и темы</label><textarea id="characters-text">'+esc((b.characters||[]).join('\n'))+'</textarea></div><button class="btn" onclick="saveExtras()">Сохранить</button></section>';
+  return;
+ }
  var cover=bookCover(b,'detail-cover');
  var coverHtml='<div class="book-detail-cover-wrap"><div class="book-detail-cover">'+cover+'</div><button class="cover-edit" aria-label="Изменить обложку" onclick="bookForm('+bookIdArg(b.id)+')">✎</button></div>';
  v.innerHTML='<section class="book-detail" style="--book-accent:'+accent+';--book-paper:'+paper+'"><button class="back" onclick="state.activeBook=null;render()">← Назад</button>'+
@@ -464,9 +476,6 @@ function detail(v){
  '<button class="book-record-card" onclick="detailTab=\'review\';render()"><span class="book-record-icon">▤</span><strong>Мои мысли</strong><span>Открыть запись →</span></button>'+
  '<button class="book-record-card new-record" onclick="createBookNote()"><span class="book-record-icon">＋</span><strong>Новая заметка</strong><span>Добавить запись</span></button>'+
  '</div></section></section>';
- if(detailTab==='notes'){var body=document.createElement('div');body.className='book-notes-editor';body.innerHTML='<div class="page-controls"><button onclick="changePage(-1)">← Предыдущая</button><span class="muted">Страница '+(notePage+1)+' из '+Math.max(1,(b.notes||[]).length)+'</span><button onclick="changePage(1)">Следующая →</button></div><div class="note-page"><textarea id="note-text" placeholder="Запишите мысль, наблюдение или идею…">'+esc((b.notes||[])[notePage]||'')+'</textarea><span class="page-num">'+(notePage+1)+'</span></div><div class="actions"><button class="btn" onclick="saveNote()">Сохранить страницу</button><button class="btn light" onclick="addPage()">＋ Новая страница</button></div>';v.querySelector('.book-detail').appendChild(body)}
- if(detailTab==='review'){var review=document.createElement('div');review.innerHTML='<div class="field"><label>Мои мысли</label><textarea id="review-text" placeholder="Ваши впечатления и размышления…">'+esc(b.opinion)+'</textarea></div><button class="btn" onclick="saveReview()">Сохранить запись</button>';v.querySelector('.book-detail').appendChild(review)}
- if(detailTab==='extras'){var extras=document.createElement('div');extras.innerHTML='<div class="field"><label>Цитаты — каждая с новой строки</label><textarea id="quotes-text">'+esc((b.quotes||[]).join('\n'))+'</textarea></div><div class="field"><label>Герои и темы</label><textarea id="characters-text">'+esc((b.characters||[]).join('\n'))+'</textarea></div><button class="btn" onclick="saveExtras()">Сохранить</button>';v.querySelector('.book-detail').appendChild(extras)}
 }
 function createBookNote(){var b=active();if(!b)return;b.notes=Array.isArray(b.notes)?b.notes:[];b.notes.push('');notePage=b.notes.length-1;detailTab='notes';save();render()}
 function bookActions(){modal('<div class="dialog book-menu-dialog"><button class="book-menu-action" onclick="closeModal();bookForm('+bookIdArg(state.activeBook)+')">Изменить книгу</button><button class="book-menu-action danger" onclick="closeModal();deleteBook('+bookIdArg(state.activeBook)+')">Удалить книгу</button><button class="book-menu-action" onclick="closeModal()">Отмена</button></div>')}
