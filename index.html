@@ -209,7 +209,84 @@ body.library-open .top{display:none}
 .subdiscipline-card.drop-target{border-color:var(--olive);box-shadow:0 0 0 2px #6d795426}
 @media(max-width:420px){.subdiscipline-grid{gap:10px}.subdiscipline-card{min-height:125px;padding:22px 9px 23px;border-radius:20px}.subdiscipline-card .discipline-copy strong{font-size:19px}.subdiscipline-card .discipline-icon{width:36px;height:36px;top:9px;right:9px}}
 
-.vault-screen{max-width:520px;margin:28px auto;padding:26px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 36px #28301a0c}.vault-screen h1{font:26px Georgia,serif;margin:0 0 12px;color:#30352a}.vault-screen p{color:#6e7168;line-height:1.55;font-size:14px}.vault-screen .field{margin:18px 0}.vault-screen input{width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}.vault-code{padding:16px;background:#f3f4ed;border:1px dashed var(--olive);border-radius:12px;font:13px/1.6 monospace;overflow-wrap:anywhere;user-select:all}.vault-screen .vault-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.vault-screen .muted{font-size:12px}.vault-error{color:#9b4141!important}body.vault-locked .nav{display:none}</style></head><body><div id="app"><header class="top"><div class="brand"><span class="brand-main">Ink</span><span class="brand-accent">ly</span></div><button class="avatar-btn" onclick="go('profile')" aria-label="Профиль">И</button></header><main class="content" id="view"></main><nav class="nav"><button data-tab="home" onclick="go('home')"><b>⌂</b>Главная</button><button data-tab="library" onclick="go('library')"><b>▤</b>Библиотека</button><button data-tab="profile" onclick="go('profile')"><b>◯</b>Профиль</button></nav></div><div id="modal-root"></div>
+.vault-screen{max-width:520px;margin:28px auto;padding:26px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 36px #28301a0c}.vault-screen h1{font:26px Georgia,serif;margin:0 0 12px;color:#30352a}.vault-screen p{color:#6e7168;line-height:1.55;font-size:14px}.vault-screen .field{margin:18px 0}.vault-screen input{width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}.vault-code{padding:16px;background:#f3f4ed;border:1px dashed var(--olive);border-radius:12px;font:13px/1.6 monospace;overflow-wrap:anywhere;user-select:all}.vault-screen .vault-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.vault-screen .muted{font-size:12px}.vault-error{color:#9b4141!important}body.vault-locked .nav{display:none}
+/* Book detail and editor redesign */
+body.book-detail-open .top,body.book-detail-open .nav{display:none!important}
+body.book-detail-open #app{padding-bottom:0}
+body.book-detail-open .content{padding:10px 20px 34px;max-width:760px}
+.book-detail{--book-accent:#6d7954;--book-paper:#fffefa;background:var(--book-paper);border-radius:24px;padding:4px 0 28px}
+.book-detail .back{font-size:15px;margin:0 0 18px;padding:7px 2px;color:var(--book-accent)}
+.book-detail-head{display:grid;grid-template-columns: minmax(112px, 34%) 1fr;gap:18px;align-items:start}
+.book-detail-cover-wrap{position:relative}
+.book-detail-cover{width:100%;height:218px;border-radius:8px 17px 17px 8px;box-shadow:4px 7px 18px #25251c20;overflow:hidden}
+.book-detail-cover .cover{height:100%;width:100%;border-radius:inherit;font-size:19px}
+.cover-edit{position:absolute;right:-5px;bottom:-5px;width:39px;height:39px;border:2px solid var(--book-paper);border-radius:50%;background:var(--book-paper);color:var(--book-accent);font-size:19px;box-shadow:0 2px 9px #2222}
+.book-detail-title{font:500 clamp(23px,5vw,34px)/1.13 Georgia,serif;letter-spacing:-.55px;margin:7px 0 8px;overflow-wrap:anywhere}
+.book-detail-author{font:17px/1.35 Georgia,serif;color:var(--muted)}
+.book-tags{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 0}
+.book-tag{display:inline-flex;align-items:center;border-radius:24px;padding:8px 14px;background:color-mix(in srgb,var(--book-accent) 12%,white);color:var(--book-accent);font-size:13px}
+.book-tag-add{border:0}
+.book-description{margin:19px 0 0;padding:17px 19px;border:1px solid var(--line);border-radius:19px;background:color-mix(in srgb,var(--book-accent) 3%,white);font:16px/1.55 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.book-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 7px 0;color:var(--muted);font-size:13px}
+.book-meta .stars{letter-spacing:2px;color:var(--book-accent)}
+.book-actions-row{display:flex;justify-content:flex-end;margin-top:8px}
+.book-more{border:0;background:transparent;color:var(--muted);font-size:23px;width:40px;height:38px;border-radius:50%}
+.book-records{margin-top:30px}
+.book-records-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
+.book-records-head h2{font:600 22px system-ui;margin:0}
+.book-records-new{border:0;background:transparent;color:var(--book-accent);font-size:14px;padding:8px 2px}
+.book-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.book-record-card{min-height:145px;border:1px solid var(--line);border-radius:23px;background:var(--book-paper);padding:19px 17px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;color:var(--ink);box-shadow:0 3px 12px #292b2508}
+.book-record-icon{font-size:25px;line-height:1;margin-bottom:20px;color:var(--book-accent)}
+.book-record-card strong{font-size:18px;line-height:1.25}
+.book-record-card span:last-child{font-size:14px;color:var(--muted);margin-top:6px}
+.book-record-card.new-record{background:color-mix(in srgb,var(--book-accent) 5%,white);border-style:dashed}
+.book-editor-dialog{width:min(100%,760px);max-height:94dvh;overflow:auto;border-radius:30px 30px 20px 20px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 45px #1f211b18}
+.book-editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.book-editor-head h2{font:500 25px Georgia,serif;margin:0}
+.book-editor-close{border:0;background:transparent;color:var(--book-accent);font-size:29px;width:38px;height:38px}
+.book-editor-row{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.book-editor-label{font-size:14px;color:var(--muted)}
+.book-editor-cover{width:88px;height:124px;border-radius:7px 13px 13px 7px;box-shadow:3px 5px 12px #2222;overflow:hidden}
+.book-editor-cover .cover{height:100%;width:100%}
+.book-editor-input,.book-editor-textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fffefa;color:var(--ink);padding:12px 14px;min-width:0;outline:none}
+.book-editor-input:focus,.book-editor-textarea:focus{border-color:var(--book-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--book-accent) 12%,transparent)}
+.book-editor-textarea{min-height:118px;resize:vertical;line-height:1.45}
+.book-editor-cover-button{border:0;border-radius:24px;padding:12px 17px;background:var(--soft);color:var(--olive);font-weight:600}
+.book-editor-colors{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.book-editor-swatch{width:35px;height:35px;border-radius:11px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.book-editor-swatch.selected{box-shadow:0 0 0 2px var(--book-accent)}
+.book-editor-fields{display:grid;grid-template-columns:1fr;gap:13px;padding:17px 0}
+.book-editor-field{display:grid;grid-template-columns:112px 1fr;align-items:start;gap:14px}
+.book-editor-field label{font-size:14px;color:var(--muted);padding-top:12px}
+.book-editor-save{width:100%;border:0;border-radius:30px;background:var(--book-accent);color:#fff;font-weight:650;padding:16px;margin-top:18px}
+.book-editor-hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.book-menu-dialog{width:min(100%,420px);border-radius:22px;padding:12px}
+.book-menu-action{width:100%;border:0;background:transparent;text-align:left;padding:15px 12px;border-radius:12px;color:var(--ink);font-size:15px}
+.book-menu-action.danger{color:#a06d72}
+@media(max-width:420px){
+ body.book-detail-open .content{padding:8px 15px 26px}
+ .book-detail-head{grid-template-columns:104px 1fr;gap:14px}
+ .book-detail-cover{height:156px}
+ .book-detail-title{font-size:23px;margin-top:4px}
+ .book-detail-author{font-size:15px}
+ .book-tags{gap:6px;margin-top:12px}
+ .book-tag{font-size:12px;padding:7px 11px}
+ .book-description{font-size:14px;padding:14px 15px;margin-top:16px}
+ .book-meta{font-size:12px}
+ .book-records{margin-top:25px}
+ .book-records-head h2{font-size:19px}
+ .book-record-card{min-height:130px;padding:16px 14px;border-radius:20px}
+ .book-record-card strong{font-size:16px}
+ .book-editor-dialog{padding:19px 16px calc(18px + env(safe-area-inset-bottom))}
+ .book-editor-head h2{font-size:22px}
+ .book-editor-row,.book-editor-field{grid-template-columns:86px minmax(0,1fr);gap:10px}
+ .book-editor-label,.book-editor-field label{font-size:12px}
+ .book-editor-cover{width:72px;height:102px}
+ .book-editor-swatch{width:31px;height:31px}
+}
+
+</style></head><body><div id="app"><header class="top"><div class="brand"><span class="brand-main">Ink</span><span class="brand-accent">ly</span></div><button class="avatar-btn" onclick="go('profile')" aria-label="Профиль">И</button></header><main class="content" id="view"></main><nav class="nav"><button data-tab="home" onclick="go('home')"><b>⌂</b>Главная</button><button data-tab="library" onclick="go('library')"><b>▤</b>Библиотека</button><button data-tab="profile" onclick="go('profile')"><b>◯</b>Профиль</button></nav></div><div id="modal-root"></div>
 <script src="./supabase-config.js"></script><script src="./security-core.js"></script>
 <script src="./indexeddb-store.js"></script>
 <script src="./vault-runtime.js"></script>
@@ -337,7 +414,7 @@ function renameSubdiscipline(oldName){libraryRenameTarget=oldName;modal('<div cl
 function saveSubdisciplineName(){var oldName=libraryRenameTarget,x=document.getElementById('rename-subdiscipline-name').value.trim(),d=libraryPath.discipline;if(!oldName||!x||x===oldName){closeModal();return}if((state.subdisciplines[d]||[]).some(function(s){return s.toLowerCase()===x.toLowerCase()})){toast('Такой подраздел уже существует');return}var arr=state.subdisciplines[d]||[],i=arr.indexOf(oldName);if(i<0)return;arr[i]=x;state.books.forEach(function(b){if(b.discipline===d&&b.subdiscipline===oldName)b.subdiscipline=x});if(!state.subdisciplineIcons[d])state.subdisciplineIcons[d]={};state.subdisciplineIcons[d][x]=state.subdisciplineIcons[d][oldName]||randomLibraryIcon();delete state.subdisciplineIcons[d][oldName];libraryRenameTarget=null;save();closeModal();render();toast('Название изменено')}
 function deleteSubdiscipline(name){var d=libraryPath.discipline;if(!confirm('Удалить подраздел «'+name+'»? Книги останутся в дисциплине без подраздела.'))return;state.subdisciplines[d]=(state.subdisciplines[d]||[]).filter(function(s){return s!==name});state.books.forEach(function(b){if(b.discipline===d&&b.subdiscipline===name)b.subdiscipline=''});if(state.subdisciplineIcons[d])delete state.subdisciplineIcons[d][name];save();render();toast('Подраздел удалён')}
 
-function render(){document.body.classList.toggle('library-open',tab==='library'&&!state.activeBook);document.body.classList.toggle('profile-open',tab==='profile'&&!state.activeBook);document.querySelectorAll('.nav button').forEach(function(x){x.classList.toggle('active',x.dataset.tab===tab)});var v=document.getElementById('view');if(state.activeBook){detail(v);return}
+function render(){document.body.classList.toggle('book-detail-open',!!state.activeBook);document.body.classList.toggle('library-open',tab==='library'&&!state.activeBook);document.body.classList.toggle('profile-open',tab==='profile'&&!state.activeBook);document.querySelectorAll('.nav button').forEach(function(x){x.classList.toggle('active',x.dataset.tab===tab)});var v=document.getElementById('view');if(state.activeBook){detail(v);return}
 if(tab==='home'){homePage(v)}
 if(tab==='library'){renderLibrary(v)}
 if(tab==='notes'){var all=state.books.filter(function(b){return (b.notes||[]).length});v.innerHTML='<div class="greeting"><div class="tag">Записная книжка</div><h1>Мои заметки</h1><div class="muted">Мысли, наблюдения и цитаты, связанные с книгами.</div></div>'+(all.length?all.map(function(b){return '<div class="panel rowitem"><strong>'+esc(b.title)+'</strong><small>'+b.notes.length+' страниц заметок</small><div class="actions"><button class="btn light small" onclick="openBook('+bookIdArg(b.id)+');detailTab=\'notes\';render()">Открыть заметки</button></div></div>'}).join(''):'<div class="empty">Заметки появятся здесь после добавления на страницы книг.</div>')}
@@ -371,9 +448,59 @@ v.innerHTML=`
 }
 }
 function openBook(id){state.activeBook=id;detailTab='about';notePage=0;render()}function active(){return state.books.find(function(b){return b.id===state.activeBook})}
-function detail(v){var b=active();if(!b){state.activeBook=null;render();return}v.innerHTML='<button class="back" onclick="state.activeBook=null;render()">← Назад</button><div class="detail-top">'+bookCover(b,'detail-cover')+'<div><h1>'+esc(b.title)+'</h1><div class="muted">'+esc(b.author)+'</div><div class="chips"><span class="chip">'+esc(b.status||'Прочитано')+'</span>'+(b.discipline?'<span class="chip">'+esc(b.discipline)+'</span>':'')+'</div><div class="muted" style="font-size:12px">'+(b.year?'Год: '+esc(b.year):'')+(b.rating?' · Оценка: '+'★'.repeat(b.rating):'')+'</div><div class="actions"><button class="btn light small" onclick="bookForm('+bookIdArg(b.id)+')">Изменить</button><button class="btn ghost small" onclick="deleteBook('+bookIdArg(b.id)+')">Удалить</button></div></div></div><div class="tabs">'+[['about','О книге'],['review','Моё мнение'],['notes','Заметки'],['extras','Цитаты и герои']].map(function(a){return '<button class="'+(detailTab===a[0]?'active':'')+'" onclick="detailTab=\''+a[0]+'\';render()">'+a[1]+'</button>'}).join('')+'</div><div id="detail-body"></div>';var body=document.getElementById('detail-body');if(detailTab==='about')body.innerHTML='<div class="panel"><div class="tag">Описание</div><p>'+esc(b.description||'Описание пока не добавлено.')+'</p></div>';if(detailTab==='review')body.innerHTML='<div class="field"><label>Личное мнение и рецензия</label><textarea id="review-text" placeholder="Что вы думаете об этой книге?">'+esc(b.opinion)+'</textarea></div><button class="btn" onclick="saveReview()">Сохранить мнение</button>';if(detailTab==='notes')body.innerHTML='<div class="page-controls"><button onclick="changePage(-1)">← Предыдущая</button><span class="muted">Страница '+(notePage+1)+' из '+Math.max(1,(b.notes||[]).length)+'</span><button onclick="changePage(1)">Следующая →</button></div><div class="note-page"><textarea id="note-text" placeholder="Запишите мысль, наблюдение или идею…">'+esc((b.notes||[])[notePage]||'')+'</textarea><span class="page-num">'+(notePage+1)+'</span></div><div class="actions"><button class="btn" onclick="saveNote()">Сохранить страницу</button><button class="btn light" onclick="addPage()">＋ Новая страница</button></div>';if(detailTab==='extras')body.innerHTML='<div class="field"><label>Цитаты — каждая с новой строки</label><textarea id="quotes-text">'+esc((b.quotes||[]).join('\n'))+'</textarea></div><div class="field"><label>Персонажи и темы</label><textarea id="characters-text">'+esc((b.characters||[]).join('\n'))+'</textarea></div><button class="btn" onclick="saveExtras()">Сохранить</button>'}
+function safeBookHex(value,fallback){return /^#[0-9a-fA-F]{6}$/.test(String(value||''))?String(value):fallback}
+function detail(v){
+ var b=active();if(!b){state.activeBook=null;render();return}
+ var accent=safeBookHex(b.themeColor,'#6d7954'),paper=safeBookHex(b.pageBackground,'#fffefa');
+ var tags=Array.isArray(b.tags)?b.tags.filter(Boolean):[b.status,b.discipline].filter(Boolean);
+ var cover=bookCover(b,'detail-cover');
+ var coverHtml='<div class="book-detail-cover-wrap"><div class="book-detail-cover">'+cover+'</div><button class="cover-edit" aria-label="Изменить обложку" onclick="bookForm('+bookIdArg(b.id)+')">✎</button></div>';
+ v.innerHTML='<section class="book-detail" style="--book-accent:'+accent+';--book-paper:'+paper+'"><button class="back" onclick="state.activeBook=null;render()">← Назад</button>'+
+ '<div class="book-detail-head">'+coverHtml+'<div><h1 class="book-detail-title">'+esc(b.title)+'</h1><div class="book-detail-author">'+esc(b.author||'Автор не указан')+'</div><div class="book-tags">'+tags.map(function(t){return '<span class="book-tag">'+esc(t)+'</span>'}).join('')+'<button class="book-tag book-tag-add" onclick="bookForm('+bookIdArg(b.id)+')">＋ Добавить раздел</button></div><div class="book-actions-row"><button class="book-more" aria-label="Дополнительные действия" onclick="bookActions()">⋯</button></div></div></div>'+
+ '<div class="book-description">'+esc(b.description||'Добавьте аннотацию к книге.')+'</div>'+
+ '<div class="book-meta">'+(b.year?'<span>Год: '+esc(b.year)+'</span>':'')+(b.year&&b.rating?'<span>·</span>':'')+(b.rating?'<span>Оценка: <span class="stars">'+'★'.repeat(Math.max(0,Math.min(5,Number(b.rating)||0)))+'</span></span>':'')+'</div>'+
+ '<section class="book-records"><div class="book-records-head"><h2>Записи по книге</h2><button class="book-records-new" onclick="createBookNote()">＋ Новая</button></div><div class="book-record-grid">'+
+ '<button class="book-record-card" onclick="detailTab=\'notes\';notePage=0;render()"><span class="book-record-icon">▤</span><strong>Основные идеи</strong><span>Открыть запись →</span></button>'+
+ '<button class="book-record-card" onclick="detailTab=\'review\';render()"><span class="book-record-icon">▤</span><strong>Мои мысли</strong><span>Открыть запись →</span></button>'+
+ '<button class="book-record-card new-record" onclick="createBookNote()"><span class="book-record-icon">＋</span><strong>Новая заметка</strong><span>Добавить запись</span></button>'+
+ '</div></section></section>';
+ if(detailTab==='notes'){var body=document.createElement('div');body.className='book-notes-editor';body.innerHTML='<div class="page-controls"><button onclick="changePage(-1)">← Предыдущая</button><span class="muted">Страница '+(notePage+1)+' из '+Math.max(1,(b.notes||[]).length)+'</span><button onclick="changePage(1)">Следующая →</button></div><div class="note-page"><textarea id="note-text" placeholder="Запишите мысль, наблюдение или идею…">'+esc((b.notes||[])[notePage]||'')+'</textarea><span class="page-num">'+(notePage+1)+'</span></div><div class="actions"><button class="btn" onclick="saveNote()">Сохранить страницу</button><button class="btn light" onclick="addPage()">＋ Новая страница</button></div>';v.querySelector('.book-detail').appendChild(body)}
+ if(detailTab==='review'){var review=document.createElement('div');review.innerHTML='<div class="field"><label>Мои мысли</label><textarea id="review-text" placeholder="Ваши впечатления и размышления…">'+esc(b.opinion)+'</textarea></div><button class="btn" onclick="saveReview()">Сохранить запись</button>';v.querySelector('.book-detail').appendChild(review)}
+ if(detailTab==='extras'){var extras=document.createElement('div');extras.innerHTML='<div class="field"><label>Цитаты — каждая с новой строки</label><textarea id="quotes-text">'+esc((b.quotes||[]).join('\n'))+'</textarea></div><div class="field"><label>Герои и темы</label><textarea id="characters-text">'+esc((b.characters||[]).join('\n'))+'</textarea></div><button class="btn" onclick="saveExtras()">Сохранить</button>';v.querySelector('.book-detail').appendChild(extras)}
+}
+function createBookNote(){var b=active();if(!b)return;b.notes=Array.isArray(b.notes)?b.notes:[];b.notes.push('');notePage=b.notes.length-1;detailTab='notes';save();render()}
+function bookActions(){modal('<div class="dialog book-menu-dialog"><button class="book-menu-action" onclick="closeModal();bookForm('+bookIdArg(state.activeBook)+')">Изменить книгу</button><button class="book-menu-action danger" onclick="closeModal();deleteBook('+bookIdArg(state.activeBook)+')">Удалить книгу</button><button class="book-menu-action" onclick="closeModal()">Отмена</button></div>')}
 function modal(html){document.getElementById('modal-root').innerHTML='<div class="modal" onclick="if(event.target===this)closeModal()">'+html+'</div>'}function closeModal(){document.getElementById('modal-root').innerHTML=''}
-function bookForm(id){var b=id?state.books.find(function(x){return x.id===id}):{};var chosenDiscipline=b.discipline||(libraryPath.discipline||'');var chosenSubdiscipline=b.subdiscipline||(libraryPath.subdiscipline||'');modal('<div class="dialog-head"><h2>'+(id?'Редактировать книгу':'Новая книга')+'</h2><button class="close" onclick="closeModal()">×</button></div><form id="book-form"><div class="field"><label>Название *</label><input name="title" required value="'+esc(b.title)+'"></div><div class="field"><label>Автор</label><input name="author" value="'+esc(b.author)+'"></div><div class="field"><label>Год издания</label><input name="year" inputmode="numeric" value="'+esc(b.year)+'"></div><div class="field"><label>Дисциплина</label><select name="discipline"><option value="">Без категории</option>'+state.disciplines.map(function(d){return '<option value="'+esc(d)+'" '+(chosenDiscipline===d?'selected':'')+'>'+esc(d)+'</option>'}).join('')+'</select></div><div class="field"><label>Подраздел</label><input name="subdiscipline" value="'+esc(chosenSubdiscipline)+'" placeholder="Например, общая психология"></div><div class="field"><label>Статус</label><select name="status">'+['Прочитано','Читаю','В планах'].map(function(x){return '<option '+((b.status||'Прочитано')===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></div><div class="field"><label>Описание</label><textarea name="description">'+esc(b.description)+'</textarea></div><div class="field"><label>Ссылка на обложку</label><input name="cover" type="url" value="'+esc(b.cover)+'" placeholder="https://…"></div><div class="field"><label>Цвет обложки</label><input name="color" type="color" value="'+(b.color||'#727b59')+'"></div><div class="field"><label>Оценка</label><select name="rating">'+[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'" '+((b.rating||0)==n?'selected':'')+'>'+(n?n+'/5':'Не оценена')+'</option>'}).join('')+'</select></div><button class="btn" type="submit">Сохранить книгу</button></form>');document.getElementById('book-form').onsubmit=function(e){e.preventDefault();var data=Object.fromEntries(new FormData(e.target).entries());data.rating=Number(data.rating);if(id)Object.assign(b,data);else state.books.push(Object.assign(data,{id:'b'+Date.now(),notes:[],quotes:[],characters:[]}));save();closeModal();state.activeBook=id||null;render();toast('Книга сохранена')}}
+function bookForm(id){
+ var b=id?state.books.find(function(x){return x.id===id}):{};
+ var chosenDiscipline=b.discipline||(libraryPath.discipline||'');
+ var chosenSubdiscipline=b.subdiscipline||(libraryPath.subdiscipline||'');
+ var tags=Array.isArray(b.tags)?b.tags:[b.status,b.discipline].filter(Boolean);
+ var accent=safeBookHex(b.themeColor,'#6d7954'),pageBg=safeBookHex(b.pageBackground,'#fffefa');
+ var palette=['#fffefa','#e8eee4','#e9e3f2','#272a35','#d8cbb7','#c5d0c8','#6d7954'];
+ modal('<div class="dialog book-editor-dialog" style="--book-accent:'+accent+'"><div class="book-editor-head"><h2>'+(id?'Редактировать книгу':'Новая книга')+'</h2><button type="button" class="book-editor-close" onclick="closeModal()">×</button></div>'+
+ '<form id="book-form"><div class="book-editor-row"><div class="book-editor-label">Обложка</div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="book-editor-cover">'+bookCover(b)+'</div><button type="button" class="book-editor-cover-button" onclick="document.getElementById(\'book-cover-url\').focus()">Изменить обложку</button></div></div>'+
+ '<div class="book-editor-row"><div class="book-editor-label">Фон книги</div><div class="book-editor-colors">'+palette.map(function(c){return '<button type="button" class="book-editor-swatch'+(pageBg===c?' selected':'')+'" style="background:'+c+'" aria-label="Фон '+c+'" onclick="document.getElementById(\'book-page-bg\').value=\''+c+'\';document.querySelectorAll(\'.book-editor-swatch\').forEach(function(x){x.classList.toggle(\'selected\',x.getAttribute(\'data-color\')===\''+c+'\')})" data-color="'+c+'"></button>'}).join('')+'<input id="book-page-bg" type="color" value="'+pageBg+'" aria-label="Свой цвет фона" style="width:35px;height:35px;border:0;background:transparent;padding:0"></div></div>'+
+ '<div class="book-editor-fields">'+
+ '<div class="book-editor-field"><label for="book-title">Название</label><input class="book-editor-input" id="book-title" name="title" required maxlength="180" value="'+esc(b.title)+'"></div>'+
+ '<div class="book-editor-field"><label for="book-author">Автор</label><input class="book-editor-input" id="book-author" name="author" maxlength="140" value="'+esc(b.author)+'"></div>'+
+ '<div class="book-editor-field"><label for="book-description">Аннотация</label><textarea class="book-editor-textarea" id="book-description" name="description" maxlength="10000">'+esc(b.description)+'</textarea></div>'+
+ '<div class="book-editor-field"><label for="book-tags">Разделы</label><div><input class="book-editor-input" id="book-tags" name="tags" value="'+esc(tags.join(', '))+'" placeholder="Прочитано, Творчество"><p class="book-editor-hint">Разделяйте названия запятыми. Можно создавать собственные.</p></div></div>'+
+ '<div class="book-editor-field"><label for="book-year">Год</label><input class="book-editor-input" id="book-year" name="year" inputmode="numeric" maxlength="12" value="'+esc(b.year)+'" placeholder="Например, 2012"></div>'+
+ '<div class="book-editor-field"><label for="book-rating">Оценка</label><select class="book-editor-input" id="book-rating" name="rating">'+[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'" '+((b.rating||0)==n?'selected':'')+'>'+(n?n+' из 5':'Без оценки')+'</option>'}).join('')+'</select></div>'+
+ '<div class="book-editor-field"><label for="book-cover-url">Ссылка на обложку</label><input class="book-editor-input" id="book-cover-url" name="cover" type="url" value="'+esc(b.cover)+'" placeholder="https://…"></div>'+
+ '<div class="book-editor-field"><label for="book-discipline">Категория библиотеки</label><select class="book-editor-input" id="book-discipline" name="discipline"><option value="">Без категории</option>'+state.disciplines.map(function(d){return '<option value="'+esc(d)+'" '+(chosenDiscipline===d?'selected':'')+'>'+esc(d)+'</option>'}).join('')+'</select></div>'+
+ '<div class="book-editor-field"><label for="book-subdiscipline">Подраздел</label><input class="book-editor-input" id="book-subdiscipline" name="subdiscipline" value="'+esc(chosenSubdiscipline)+'" placeholder="Например, общая психология"></div>'+
+ '</div><button class="book-editor-save" type="submit">Сохранить изменения</button></form></div>');
+ document.getElementById('book-form').onsubmit=function(e){
+  e.preventDefault();var data=Object.fromEntries(new FormData(e.target).entries());
+  data.rating=Number(data.rating);data.tags=String(data.tags||'').split(',').map(function(x){return x.trim()}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,30);
+  data.pageBackground=safeBookHex(document.getElementById('book-page-bg').value,'#fffefa');
+  data.themeColor=accent;
+  if(id)Object.assign(b,data);else state.books.push(Object.assign(data,{id:'b'+Date.now(),notes:[],quotes:[],characters:[]}));
+  save();closeModal();state.activeBook=id||null;detailTab='about';render();toast('Книга сохранена');
+ };
+}
 function saveProfile(){state.profile.name=document.getElementById('pname').value;state.profile.about=document.getElementById('pabout').value;save();toast('Профиль сохранён')}function mixWithWhite(hex,amount){var h=String(hex).replace('#','');if(h.length!==6)return '#edf0e4';var n=parseInt(h,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;function m(v){return Math.round(v*amount+255*(1-amount))}return '#'+[m(r),m(g),m(b)].map(function(v){return v.toString(16).padStart(2,'0')}).join('')}function applyTheme(c){document.documentElement.style.setProperty('--olive',c);document.documentElement.style.setProperty('--soft',mixWithWhite(c,.12));document.documentElement.style.setProperty('--line',mixWithWhite(c,.22));document.documentElement.style.setProperty('--bg',mixWithWhite(c,.04));var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',mixWithWhite(c,.04))}function setTheme(c){applyTheme(c);state.theme=c;document.querySelectorAll('.profile-swatch').forEach(function(el){var selected=el.getAttribute('data-theme')===c;el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected))});save()}function saveReview(){active().opinion=document.getElementById('review-text').value;save();toast('Мнение сохранено')}
 function saveNote(){var b=active();b.notes=b.notes||[];b.notes[notePage]=document.getElementById('note-text').value;save();toast('Страница сохранена')}function changePage(n){var b=active();saveNote();notePage=Math.max(0,Math.min((b.notes||[]).length-1,notePage+n));render()}function addPage(){var b=active();saveNote();b.notes.push('');notePage=b.notes.length-1;save();render()}function saveExtras(){var b=active();b.quotes=document.getElementById('quotes-text').value.split('\n').filter(Boolean);b.characters=document.getElementById('characters-text').value.split('\n').filter(Boolean);save();toast('Сохранено')}
 function deleteBook(id){if(!confirm('Удалить книгу и связанные заметки?'))return;state.books=state.books.filter(function(b){return b.id!==id});state.activeBook=null;save();render()}
