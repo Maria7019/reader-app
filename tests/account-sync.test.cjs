@@ -139,3 +139,11 @@ test('account UI requires an encrypted, import-compatible backup before cloud re
   assert.match(ui, /replaceWithEncryptedEnvelope/);
   assert.match(ui, /Сохраните скачанный зашифрованный файл/);
 });
+
+
+test('a fresh Inkly install starts with an empty personal library and no sample books or authors', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /initial=\{books:\[\],disciplines:\[\]/);
+  assert.doesNotMatch(html, /demo-atomic|demo-creative|Austin Kleon|Rick Rubin/);
+  assert.match(html, /Авторы появятся после добавления книг/);
+});
