@@ -129,3 +129,13 @@ test('cloud refresh refuses to replace local data if it changed after backup exp
   );
   assert.equal(runtime.getData().books[0].title, 'Changed after backup');
 });
+
+
+test('account UI requires an encrypted, import-compatible backup before cloud replacement', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'auth-ui.js'), 'utf8');
+  assert.match(ui, /askBackupPassphrase\(true\)/);
+  assert.match(ui, /InklySecurityCore\.encryptBackup\(root\.vaultRuntime\.getData\(\),backupPassword\)/);
+  assert.match(ui, /downloadBackupText\(JSON\.stringify\(backupEnvelope,null,2\)/);
+  assert.match(ui, /replaceWithEncryptedEnvelope/);
+  assert.match(ui, /Сохраните скачанный зашифрованный файл/);
+});
