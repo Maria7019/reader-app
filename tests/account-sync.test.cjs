@@ -58,3 +58,74 @@ test('service worker does not intercept cross-origin Supabase traffic', () => {
   assert.match(sw, /if\(url\.origin!==self\.location\.origin\)return/);
   assert.match(sw, /if\(request\.method!=='GET'\)return/);
 });
+
+
+const vaultRuntime = require('../vault-runtime.js');
+
+function memoryStore() {
+  let saved = null;
+  return {
+    async readVault() { return saved ? structuredClone(saved) : null; },
+    async writeVault(record, deviceKey) { saved = structuredClone({ record, deviceKey: deviceKey || null }); return true; },
+    async readSaved() { return saved ? structuredClone(saved) : null; }
+  };
+}
+
+test('cloud refresh requires a verified local backup and both vault credentials', async () => {
+  const store = memoryStore();
+  const setup = vaultRuntime.create({ store, crypto: core });
+  await setup.initialize();
+  await setup.prepareSetup({ books: [{ title: 'Local book' }], disciplines: ['Local'] }, 'local vault password 2026');
+  await setup.confirmSetup();
+
+  const runtime = vaultRuntime.create({ store, crypto: core });
+  await runtime.initialize();
+  await runtime.unlockWithPassword('local vault password 2026');
+  const backup = await runtime.exportEncryptedEnvelope();
+
+  const remoteData = { books: [{ title: 'Cloud book', notes: ['remote note'] }], disciplines: ['Cloud'] };
+  const remote = await core.createVault(remoteData, 'cloud vault password 2026');
+
+  await assert.rejects(
+    runtime.replaceWithEncryptedEnvelope(remote.record, 'local vault password 2026', 'cloud vault password 2026', 'password', backup, false),
+    /резервную копию/
+  );
+  await assert.rejects(
+    runtime.replaceWithEncryptedEnvelope(remote.record, 'wrong local password 2026', 'cloud vault password 2026', 'password', backup, true)
+  );
+  await assert.rejects(
+    runtime.replaceWithEncryptedEnvelope(remote.record, 'local vault password 2026', 'wrong cloud password 2026', 'password', backup, true)
+  );
+
+  assert.equal(runtime.getStatus(), 'unlocked');
+  assert.equal(runtime.getData().books[0].title, 'Local book');
+  assert.equal((await store.readSaved()).record.payload.ciphertext, backup.payload.ciphertext);
+
+  const result = await runtime.replaceWithEncryptedEnvelope(
+    remote.record, 'local vault password 2026', 'cloud vault password 2026', 'password', backup, true
+  );
+  assert.equal(result.status, 'locked');
+  assert.equal(result.books, 1);
+  assert.deepEqual((await store.readSaved()).record, remote.record);
+});
+
+test('cloud refresh refuses to replace local data if it changed after backup export', async () => {
+  const store = memoryStore();
+  const setup = vaultRuntime.create({ store, crypto: core });
+  await setup.initialize();
+  await setup.prepareSetup({ books: [{ title: 'Before' }], disciplines: [] }, 'local vault password 2026');
+  await setup.confirmSetup();
+
+  const runtime = vaultRuntime.create({ store, crypto: core });
+  await runtime.initialize();
+  await runtime.unlockWithPassword('local vault password 2026');
+  const backup = await runtime.exportEncryptedEnvelope();
+  await runtime.save({ books: [{ title: 'Changed after backup' }], disciplines: [] });
+  const remote = await core.createVault({ books: [{ title: 'Cloud' }], disciplines: [] }, 'cloud vault password 2026');
+
+  await assert.rejects(
+    runtime.replaceWithEncryptedEnvelope(remote.record, 'local vault password 2026', 'cloud vault password 2026', 'password', backup, true),
+    /изменилась после создания резервной копии/
+  );
+  assert.equal(runtime.getData().books[0].title, 'Changed after backup');
+});
