@@ -9,8 +9,9 @@
     return root.InklyAuth.loadSession().then(async function(session){
       var user=session?await root.InklyAuth.currentUser().catch(function(){return null}):null;
       if(user){
-        root.modal('<div class="dialog-head"><h2>Аккаунт Inkly</h2><button class="close" type="button" onclick="closeModal()">×</button></div><p>Вы вошли как <strong>'+esc(user.email||'')+'</strong>.</p><div id="inkly-account-status" class="muted">'+esc(message||'Проверка облачной библиотеки доступна после входа.')+'</div><div class="field"><label for="inkly-vault-password">Пароль защищённой библиотеки для подтверждения синхронизации</label><input id="inkly-vault-password" type="password" autocomplete="current-password"></div><div class="actions"><button class="btn" type="button" id="inkly-verify-sync">Подтвердить пароль и синхронизировать</button><button class="btn light" type="button" id="inkly-sync-now">Проверить синхронизацию</button><button class="btn light" type="button" id="inkly-signout">Выйти</button></div><p class="muted">На сервер передаётся только зашифрованная копия. Пароль, ключ восстановления и заметки в открытом виде не отправляются.</p>');
+        root.modal('<div class="dialog-head"><h2>Аккаунт Inkly</h2><button class="close" type="button" onclick="closeModal()">×</button></div><p>Вы вошли как <strong>'+esc(user.email||'')+'</strong>.</p><div id="inkly-account-status" class="muted">'+esc(message||'Проверка облачной библиотеки доступна после входа.')+'</div><div class="field"><label for="inkly-vault-password">Пароль защищённой библиотеки для подтверждения синхронизации</label><input id="inkly-vault-password" type="password" autocomplete="current-password"></div><div class="actions"><button class="btn" type="button" id="inkly-verify-sync">Подтвердить пароль и синхронизировать</button><button class="btn light" type="button" id="inkly-sync-now">Проверить синхронизацию</button><button class="btn light" type="button" id="inkly-cloud-refresh">Обновить эту копию из облака</button><button class="btn light" type="button" id="inkly-signout">Выйти</button></div><p class="muted">На сервер передаётся только зашифрованная копия. Пароль, ключ восстановления и заметки в открытом виде не отправляются.</p>');
         document.getElementById('inkly-sync-now').onclick=syncNow;
+        document.getElementById('inkly-cloud-refresh').onclick=refreshFromCloud;
         document.getElementById('inkly-verify-sync').onclick=verifyAndSync;
         document.getElementById('inkly-signout').onclick=signOut;
       }else{
@@ -87,6 +88,45 @@
       var result=await root.InklyCloudSync.sync(root.vaultRuntime);
       if(status)status.textContent=result.status==='synced'?'Синхронизация завершена. Облачная версия: '+result.revision+'.':'Библиотека сохранена локально; для синхронизации разблокируйте её.';
     }catch(err){if(status)status.textContent=err.message||'Синхронизация не выполнена.'}
+  }
+  async function refreshFromCloud(){
+    var status=document.getElementById('inkly-account-status');
+    var localPassword=document.getElementById('inkly-vault-password');
+    var password=localPassword&&localPassword.value||'';
+    var backupUrl=null,cloudCredential=null;
+    try{
+      if(!root.vaultRuntime||root.vaultRuntime.getStatus()!=='unlocked')throw new Error('Сначала разблокируйте локальную библиотеку.');
+      if(!password)throw new Error('Введите пароль текущей локальной библиотеки.');
+      await root.vaultRuntime.verifyPassword(password);
+      var remote=await root.InklyCloudSync.read();
+      if(!remote)throw new Error('В облаке пока нет библиотеки.');
+      var localEnvelope=await root.vaultRuntime.exportEncryptedEnvelope();
+      var backup={format:'inkly-encrypted-local-vault-backup',version:1,createdAt:new Date().toISOString(),envelope:localEnvelope};
+      var blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+      backupUrl=URL.createObjectURL(blob);
+      var link=document.createElement('a');link.href=backupUrl;link.download='inkly-before-cloud-refresh-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(link);link.click();link.remove();
+      URL.revokeObjectURL(backupUrl);backupUrl=null;
+      if(!root.confirm('Сохраните скачанный зашифрованный файл в надёжном месте. Продолжить и заменить локальную библиотеку облачной копией?'))return;
+      cloudCredential=root.prompt('Введите пароль, которым защищена облачная библиотека. Если пароль не подходит, Inkly предложит использовать ключ восстановления.');
+      if(!cloudCredential)throw new Error('Обновление отменено: пароль облачной библиотеки не введён.');
+      try{
+        await root.vaultRuntime.replaceWithEncryptedEnvelope(remote.envelope,password,cloudCredential,'password',localEnvelope,true);
+      }catch(passwordError){
+        var recovery=root.prompt('Пароль не открыл облачную библиотеку. Введите её ключ восстановления, чтобы продолжить.');
+        if(!recovery)throw passwordError;
+        await root.vaultRuntime.replaceWithEncryptedEnvelope(remote.envelope,password,recovery,'recovery',localEnvelope,true);
+        recovery=null;
+      }
+      await root.InklyCloudSync.adoptRemote(remote);
+      password=null;cloudCredential=null;
+      root.closeModal();
+      root.location.reload();
+    }catch(err){
+      password=null;cloudCredential=null;
+      if(backupUrl)URL.revokeObjectURL(backupUrl);
+      if(status)status.textContent=err&&err.message||'Не удалось обновить библиотеку из облака. Локальная копия сохранена.';
+    }
   }
   async function signOut(){
     try{
