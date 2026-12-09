@@ -116,6 +116,24 @@
       return cloneData(record);
     }
 
+    async function replaceWithEncryptedEnvelope(envelope,localPassword,remoteCredential,credentialType,expectedLocalEnvelope,backupConfirmed){
+      requireUnlocked();
+      if(backupConfirmed!==true)throw new Error('Сначала сохраните зашифрованную резервную копию текущей библиотеки.');
+      await flush();
+      if(writeError)throw new Error('Последнее локальное сохранение завершилось ошибкой. Обновление отменено.');
+      if(!record||!record.passwordWrap||record.deviceWrap)throw new Error('Сначала настройте парольную защиту текущей библиотеки.');
+      if(!expectedLocalEnvelope||JSON.stringify(record)!==JSON.stringify(expectedLocalEnvelope))throw new Error('Локальная библиотека изменилась после создания резервной копии. Создайте копию заново.');
+      await verifyPassword(localPassword);
+      crypto.validateRecord(envelope);
+      if(!envelope.passwordWrap||envelope.deviceWrap)throw new Error('Облачная копия не поддерживает парольную защиту.');
+      var remoteKey=credentialType==='recovery'?await crypto.unlockWithRecoveryCode(envelope,remoteCredential):await crypto.unlockWithPassword(envelope,remoteCredential);
+      var opened=await crypto.decryptLibrary(envelope,remoteKey);
+      if(!opened||typeof opened!=='object'||Array.isArray(opened)||!Array.isArray(opened.books)||!Array.isArray(opened.disciplines))throw new Error('Содержимое облачной копии не прошло проверку.');
+      await store.writeVault(envelope,null);
+      record=cloneData(envelope);deviceKey=null;dek=null;data=null;status='locked';pendingSetup=null;writeError=null;
+      return {status:status,books:opened.books.length};
+    }
+
     async function installEncryptedEnvelope(envelope,credential,credentialType){
       if(status!=='setup-required')throw new Error('Облачное восстановление доступно только на устройстве без существующей локальной библиотеки.');
       crypto.validateRecord(envelope);
@@ -174,6 +192,7 @@
       recoverPasswordWrap:recoverPasswordWrap,
       exportEncryptedEnvelope:exportEncryptedEnvelope,
       installEncryptedEnvelope:installEncryptedEnvelope,
+      replaceWithEncryptedEnvelope:replaceWithEncryptedEnvelope,
       save:save,
       flush:flush,
       lock:lock,
