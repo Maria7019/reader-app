@@ -93,11 +93,12 @@
     var status=document.getElementById('inkly-account-status');
     var localPassword=document.getElementById('inkly-vault-password');
     var password=localPassword&&localPassword.value||'';
-    var backupUrl=null,cloudCredential=null;
+    var cloudCredential=null;
     try{
       if(!root.vaultRuntime||root.vaultRuntime.getStatus()!=='unlocked')throw new Error('Сначала разблокируйте локальную библиотеку.');
       if(!password)throw new Error('Введите пароль текущей локальной библиотеки.');
       await root.vaultRuntime.verifyPassword(password);
+      if(localPassword)localPassword.value='';
       var remote=await root.InklyCloudSync.read();
       if(!remote)throw new Error('В облаке пока нет библиотеки.');
       var localEnvelope=await root.vaultRuntime.exportEncryptedEnvelope();
@@ -123,8 +124,7 @@
       root.closeModal();
       root.location.reload();
     }catch(err){
-      password=null;cloudCredential=null;
-      if(backupUrl)URL.revokeObjectURL(backupUrl);
+      password=null;cloudCredential=null;backupPassword=null;
       if(status)status.textContent=err&&err.message||'Не удалось обновить библиотеку из облака. Локальная копия сохранена.';else if(typeof root.toast==='function')root.toast(err&&err.message||'Обновление из облака не выполнено.');
     }
   }
